@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – PNAISP · Saúde no Sistema Prisional</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde:        #1B6B4A;
+    --verde-escuro: #0F4230;
+    --verde-claro:  #2E9E70;
+    --areia:        #F2EDE3;
+    --areia-escura: #DDD5C4;
+    --branco:       #FFFFFF;
+    --texto:        #1A2E25;
+    --laranja:      #E8843A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--areia);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 70px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    width: 100%;
+    max-width: 800px;
+    padding: 44px 0 22px;
+    text-align: center;
+  }
+  .icon-header {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px; height: 52px;
+    background: var(--verde);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    box-shadow: 3px 4px 0 var(--verde-escuro);
+  }
+  .icon-header svg { width: 28px; height: 28px; fill: var(--areia); }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.9rem, 5.5vw, 3.4rem);
+    font-weight: 800;
+    color: var(--verde-escuro);
+    line-height: 1.05;
+    letter-spacing: -1px;
+  }
+  header h1 em { font-style: normal; color: var(--laranja); }
+  header p {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--verde);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 100%;
+    max-width: 800px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--verde), var(--laranja), transparent);
+    border-radius: 99px;
+    margin-bottom: 26px;
+  }
+
+  /* ── PROGRESSO ── */
+  .progress-wrap {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 0 36px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--verde);
+    margin-bottom: 7px;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: var(--areia-escura);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--verde), var(--verde-claro));
+    border-radius: 99px;
+    transition: width 0.55s cubic-bezier(.4,1.3,.6,1);
+    position: relative;
+  }
+  .progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: -1px; top: 50%;
+    transform: translateY(-50%);
+    width: 10px; height: 10px;
+    background: var(--laranja);
+    border-radius: 50%;
+  }
+
+  /* ══════════════════════════════
+     TICKET CARDS
+  ══════════════════════════════ */
+  .cards-grid {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .ticket {
+    display: flex;
+    border-radius: 12px;
+    filter: drop-shadow(3px 5px 0px var(--verde-escuro));
+    cursor: pointer;
+    transition: filter 0.18s, transform 0.18s;
+  }
+  .ticket:hover {
+    transform: translateY(-3px);
+    filter: drop-shadow(5px 8px 0px var(--verde-escuro));
+  }
+  .ticket.answered {
+    cursor: default;
+    filter: drop-shadow(3px 5px 0px #7a3a08);
+  }
+  .ticket.answered:hover { transform: none; }
+
+  /* ── STUB (canhoto) ── */
+  .stub {
+    flex: 0 0 80px;
+    background: var(--verde);
+    border-radius: 12px 0 0 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    position: relative;
+    padding: 20px 8px;
+    border-right: 2.5px dashed rgba(255,255,255,0.35);
+  }
+  /* semicírculos do picote */
+  .stub::before,
+  .stub::after {
+    content: '';
+    position: absolute;
+    right: -11px;
+    width: 22px; height: 22px;
+    background: var(--areia);
+    border-radius: 50%;
+    z-index: 2;
+  }
+  .stub::before { top: -11px; }
+  .stub::after  { bottom: -11px; }
+
+  .ticket.answered .stub { background: var(--laranja); }
+
+  .stub-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: rgba(255,255,255,0.92);
+    line-height: 1;
+  }
+  .stub-label {
+    font-size: 0.52rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.55);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+  }
+
+  /* ── CORPO DO TICKET ── */
+  .ticket-body {
+    flex: 1;
+    background: var(--branco);
+    border-radius: 0 12px 12px 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* fechado */
+  .ticket-closed {
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ticket-closed .closed-text {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--areia-escura);
+  }
+  .ticket-closed .arrow {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    background: var(--verde);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, transform 0.35s;
+  }
+  .ticket-closed .arrow svg { width: 14px; height: 14px; fill: white; }
+  .ticket.open   .ticket-closed .arrow { background: var(--verde-claro); transform: rotate(90deg); }
+  .ticket.answered .ticket-closed .arrow { background: var(--laranja); transform: rotate(90deg); }
+  .ticket.open     .ticket-closed,
+  .ticket.answered .ticket-closed { display: none; }
+
+  /* pergunta */
+  .ticket-question-wrap {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(.4,0,.2,1);
+  }
+  .ticket.open     .ticket-question-wrap,
+  .ticket.answered .ticket-question-wrap { max-height: 200px; }
+
+  .ticket-sep {
+    height: 0;
+    border: none;
+    border-top: 2px dashed var(--areia-escura);
+    margin: 0 22px;
+  }
+  .ticket-question {
+    padding: 16px 22px 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--texto);
+    line-height: 1.45;
+  }
+  .ticket-hint {
+    padding: 0 22px 16px;
+    font-size: 0.71rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--verde-claro);
+  }
+  .ticket.answered .ticket-hint { display: none; }
+
+  /* resposta */
+  .ticket-answer {
+    max-height: 0;
+    overflow: hidden;
+    background: var(--verde-escuro);
+    transition: max-height 0.45s cubic-bezier(.4,0,.2,1);
+  }
+  .ticket.answered .ticket-answer { max-height: 260px; }
+
+  .ticket-answer-inner { padding: 14px 22px 20px; }
+  .answer-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--laranja);
+    margin-bottom: 6px;
+  }
+  .answer-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #E0F0E8;
+    line-height: 1.6;
+  }
+
+  /* ── CONCLUSÃO ── */
+  .congrats {
+    display: none;
+    width: 100%;
+    max-width: 800px;
+    margin-top: 40px;
+    background: var(--verde-escuro);
+    border-radius: 12px;
+    overflow: hidden;
+    filter: drop-shadow(4px 6px 0px #0a2a1c);
+    animation: popIn 0.5s cubic-bezier(.4,1.4,.6,1);
+  }
+  .congrats.show { display: block; }
+
+  @keyframes popIn {
+    from { transform: scale(0.88); opacity: 0; }
+    to   { transform: scale(1);    opacity: 1; }
+  }
+
+  .congrats-stub {
+    background: var(--laranja);
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 2px dashed rgba(255,255,255,0.4);
+  }
+  .congrats-stub-icon { font-size: 1.9rem; }
+  .congrats-stub-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--verde-escuro);
+    letter-spacing: -0.5px;
+  }
+  .congrats-stub-sub {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.8px;
+    color: rgba(15,66,48,0.7);
+    margin-top: 3px;
+  }
+
+  .congrats-body { padding: 26px 28px 32px; }
+  .congrats-body p {
+    font-size: 0.96rem;
+    font-weight: 400;
+    color: #C8E8D8;
+    line-height: 1.78;
+    max-width: 640px;
+  }
+  .congrats-body p strong { color: #fff; font-weight: 700; }
+  .congrats-body .ref {
+    margin-top: 18px;
+    font-size: 0.76rem;
+    color: rgba(200,232,216,0.5);
+    font-style: italic;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .stub { flex: 0 0 60px; }
+    .stub-num { font-size: 1.3rem; }
+    .ticket-question, .ticket-answer-inner,
+    .ticket-closed, .ticket-hint { padding-left: 14px; padding-right: 14px; }
+    .ticket-sep { margin: 0 14px; }
+    .congrats-stub, .congrats-body { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="icon-header">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15v-4H7l5-8v4h4l-5 8z"/>
+    </svg>
+  </div>
+  <h1>QUIZ <em>PNAISP</em></h1>
+  <p>Saúde das Pessoas Privadas de Liberdade · Enfermagem</p>
+</header>
+
+<div class="divider"></div>
+
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span>Progresso</span>
+    <span id="prog-text">0 / 5 respondidas</span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="prog-fill"></div>
+  </div>
+</div>
+
+<!-- TICKETS -->
+<div class="cards-grid">
+
+  <div class="ticket" onclick="advance(this)">
+    <div class="stub">
+      <span class="stub-num">01</span>
+      <span class="stub-label">PNAISP</span>
+    </div>
+    <div class="ticket-body">
+      <div class="ticket-closed">
+        <span class="closed-text">Clique para abrir a pergunta</span>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      </div>
+      <div class="ticket-question-wrap">
+        <hr class="ticket-sep">
+        <div class="ticket-question">Em que ano foi criada a PNAISP e por qual instrumento legal ela foi instituída?</div>
+        <div class="ticket-hint">▶ Clique novamente para ver a resposta</div>
+      </div>
+      <div class="ticket-answer">
+        <div class="ticket-answer-inner">
+          <div class="answer-label">✔ Resposta</div>
+          <div class="answer-text">A PNAISP foi criada em 2014 e instituída pela Portaria Interministerial nº 1 de 2014, integrando formalmente o sistema prisional ao Sistema Único de Saúde (SUS).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticket" onclick="advance(this)">
+    <div class="stub">
+      <span class="stub-num">02</span>
+      <span class="stub-label">PNAISP</span>
+    </div>
+    <div class="ticket-body">
+      <div class="ticket-closed">
+        <span class="closed-text">Clique para abrir a pergunta</span>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      </div>
+      <div class="ticket-question-wrap">
+        <hr class="ticket-sep">
+        <div class="ticket-question">Quais são as principais doenças que afetam a população privada de liberdade segundo a PNAISP?</div>
+        <div class="ticket-hint">▶ Clique novamente para ver a resposta</div>
+      </div>
+      <div class="ticket-answer">
+        <div class="ticket-answer-inner">
+          <div class="answer-label">✔ Resposta</div>
+          <div class="answer-text">As principais enfermidades são: Tuberculose, HIV/AIDS, Hepatites virais, Infecções Sexualmente Transmissíveis (ISTs) e transtornos de saúde mental.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticket" onclick="advance(this)">
+    <div class="stub">
+      <span class="stub-num">03</span>
+      <span class="stub-label">PNAISP</span>
+    </div>
+    <div class="ticket-body">
+      <div class="ticket-closed">
+        <span class="closed-text">Clique para abrir a pergunta</span>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      </div>
+      <div class="ticket-question-wrap">
+        <hr class="ticket-sep">
+        <div class="ticket-question">Cite duas atribuições do enfermeiro dentro do sistema prisional previstas na PNAISP.</div>
+        <div class="ticket-hint">▶ Clique novamente para ver a resposta</div>
+      </div>
+      <div class="ticket-answer">
+        <div class="ticket-answer-inner">
+          <div class="answer-label">✔ Resposta</div>
+          <div class="answer-text">O enfermeiro realiza consultas de enfermagem, administra medicamentos, acompanha doenças crônicas e desenvolve ações de educação em saúde e prevenção de agravos.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticket" onclick="advance(this)">
+    <div class="stub">
+      <span class="stub-num">04</span>
+      <span class="stub-label">PNAISP</span>
+    </div>
+    <div class="ticket-body">
+      <div class="ticket-closed">
+        <span class="closed-text">Clique para abrir a pergunta</span>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      </div>
+      <div class="ticket-question-wrap">
+        <hr class="ticket-sep">
+        <div class="ticket-question">Qual é o fundamento legal que garante o direito à saúde para pessoas privadas de liberdade no Brasil?</div>
+        <div class="ticket-hint">▶ Clique novamente para ver a resposta</div>
+      </div>
+      <div class="ticket-answer">
+        <div class="ticket-answer-inner">
+          <div class="answer-label">✔ Resposta</div>
+          <div class="answer-text">A saúde é um direito fundamental garantido pela Constituição Federal de 1988, sendo assegurado a todos os cidadãos brasileiros — inclusive às pessoas privadas de liberdade — mediante o SUS.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticket" onclick="advance(this)">
+    <div class="stub">
+      <span class="stub-num">05</span>
+      <span class="stub-label">PNAISP</span>
+    </div>
+    <div class="ticket-body">
+      <div class="ticket-closed">
+        <span class="closed-text">Clique para abrir a pergunta</span>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      </div>
+      <div class="ticket-question-wrap">
+        <hr class="ticket-sep">
+        <div class="ticket-question">Cite dois desafios enfrentados para a implementação da PNAISP nas unidades prisionais.</div>
+        <div class="ticket-hint">▶ Clique novamente para ver a resposta</div>
+      </div>
+      <div class="ticket-answer">
+        <div class="ticket-answer-inner">
+          <div class="answer-label">✔ Resposta</div>
+          <div class="answer-text">Entre os principais obstáculos figuram: superlotação das unidades prisionais, precariedade de infraestrutura física, escassez de profissionais de saúde e dificuldades de acesso a exames e tratamentos especializados.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MENSAGEM DE CONCLUSÃO -->
+<div class="congrats" id="congrats-box">
+  <div class="congrats-stub">
+    <span class="congrats-stub-icon">🎉🏆🎊</span>
+    <div>
+      <div class="congrats-stub-title">Parabéns!</div>
+      <div class="congrats-stub-sub">PNAISP · Integralização do Cuidado em Enfermagem</div>
+    </div>
+  </div>
+  <div class="congrats-body">
+    <p>
+      🥳 Você concluiu todo o quiz sobre a <strong>PNAISP</strong>! Excelente trabalho! ✅<br><br>
+      Continue assim e bons estudos! 📚✨
+    </p>
+  </div>
+</div>
+
+<script>
+  let answered = 0;
+  const total = 5;
+
+  function advance(ticket) {
+    if (ticket.classList.contains('answered')) return;
+    if (!ticket.classList.contains('open')) {
+      ticket.classList.add('open');
+    } else {
+      ticket.classList.remove('open');
+      ticket.classList.add('answered');
+      answered++;
+      updateProgress();
+      if (answered === total) {
+        setTimeout(() => {
+          const box = document.getElementById('congrats-box');
+          box.classList.add('show');
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 400);
+      }
+    }
+  }
+
+  function updateProgress() {
+    const pct = (answered / total) * 100;
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-text').textContent = answered + ' / ' + total + ' respondidas';
+  }
+</script>
+</body>
+</html>
